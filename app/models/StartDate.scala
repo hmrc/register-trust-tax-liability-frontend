@@ -23,5 +23,5 @@ import java.time.LocalDate
 case class StartDate(startDate: LocalDate)
 
 object StartDate {
-  implicit val formats: Format[StartDate] = Json.format[StartDate]
+  given formats: Format[StartDate] = Json.format[StartDate]
 }

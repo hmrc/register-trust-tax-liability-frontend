@@ -19,7 +19,7 @@ package utils
 import base.SpecBase
 import controllers.routes
 import models.{CYMinus1TaxYear, CYMinus2TaxYears, CYMinus3TaxYears, CYMinus4TaxYears, TaxYearRange}
-import pages._
+import pages.*
 import play.twirl.api.Html
 import viewmodels.{AnswerRow, AnswerSection}
 

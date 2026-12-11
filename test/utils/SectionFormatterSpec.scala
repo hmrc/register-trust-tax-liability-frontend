@@ -21,7 +21,7 @@ import controllers.routes
 import models.CYMinus1TaxYear
 import play.twirl.api.Html
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
-import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist._
+import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.*
 import viewmodels.{AnswerRow, AnswerSection}
 
 class SectionFormatterSpec extends SpecBase {

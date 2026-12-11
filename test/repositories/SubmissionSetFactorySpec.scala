@@ -22,6 +22,7 @@ import models.{RegistrationSubmission, UserAnswers, YearReturnType}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
+import play.api.i18n.Messages
 import play.api.libs.json.{JsNull, Json}
 import play.twirl.api.Html
 import services.TaxLiabilityService
@@ -51,7 +52,9 @@ class SubmissionSetFactorySpec extends SpecBase with ScalaCheckPropertyChecks wi
       val userAnswers = emptyUserAnswers
 
       when(mockTaxLiabilityService.evaluateTaxYears(any())).thenReturn(Nil)
-      when(mockCheckYourAnswersHelper.apply(any())(any())).thenReturn(Nil)
+      when(
+        mockCheckYourAnswersHelper.apply(any[UserAnswers]())(using any[Messages]())
+      ).thenReturn(Nil)
 
       factory.createFrom(userAnswers) mustBe RegistrationSubmission.DataSet(
         data = Json.toJson(userAnswers),
@@ -83,7 +86,9 @@ class SubmissionSetFactorySpec extends SpecBase with ScalaCheckPropertyChecks wi
 
         "no tax years to send down" in {
 
-          when(mockCheckYourAnswersHelper.apply(any())(any())).thenReturn(Seq(fakeAnswerSection))
+          when(
+            mockCheckYourAnswersHelper.apply(any[UserAnswers]())(using any[Messages]())
+          ).thenReturn(Seq(fakeAnswerSection))
           when(mockTaxLiabilityService.evaluateTaxYears(any())).thenReturn(Nil)
 
           val userAnswers = emptyUserAnswers
@@ -99,7 +104,9 @@ class SubmissionSetFactorySpec extends SpecBase with ScalaCheckPropertyChecks wi
 
           val fakeYearsReturns = List(YearReturnType("20", taxConsequence = true))
 
-          when(mockCheckYourAnswersHelper.apply(any())(any())).thenReturn(Seq(fakeAnswerSection))
+          when(
+            mockCheckYourAnswersHelper.apply(any[UserAnswers]())(using any[Messages]())
+          ).thenReturn(Seq(fakeAnswerSection))
           when(mockTaxLiabilityService.evaluateTaxYears(any())).thenReturn(fakeYearsReturns)
 
           val userAnswers = emptyUserAnswers

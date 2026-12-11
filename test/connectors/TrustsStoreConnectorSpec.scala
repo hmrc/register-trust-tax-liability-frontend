@@ -17,7 +17,7 @@
 package connectors
 
 import base.SpecBase
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import models.Task
 import models.TaskStatus.Completed
 import org.scalatest.OptionValues
@@ -37,7 +37,7 @@ class TrustsStoreConnectorSpec extends SpecBase with Matchers with OptionValues 
       Seq(
         "microservice.services.trusts-store.port" -> server.port(),
         "auditing.enabled"                        -> false
-      ): _*
+      )*
     )
     .build()
 
