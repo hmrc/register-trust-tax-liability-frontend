@@ -16,9 +16,9 @@
 
 package navigation
 
-import controllers.{routes => rts}
+import controllers.routes as rts
 import models.{CYMinus1TaxYear, CYMinus2TaxYears, CYMinus3TaxYears, CYMinus4TaxYears, UserAnswers}
-import pages._
+import pages.*
 import play.api.mvc.Call
 
 import javax.inject.Inject

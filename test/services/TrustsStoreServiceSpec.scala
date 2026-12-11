@@ -20,7 +20,7 @@ import base.SpecBase
 import connectors.TrustsStoreConnector
 import models.Task
 import models.TaskStatus.Completed
-import org.mockito.ArgumentMatchers.{any, eq => eqTo}
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import play.api.http.Status.OK
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse}
@@ -40,14 +40,14 @@ class TrustsStoreServiceSpec extends SpecBase {
     ".updateTaskStatus" must {
       "call trusts store connector" in {
 
-        when(mockConnector.updateTaskStatus(any(), any())(any(), any()))
+        when(mockConnector.updateTaskStatus(any(), any())(using any(), any()))
           .thenReturn(Future.successful(HttpResponse(OK, "")))
 
         val result = featureFlagService.updateTaskStatus(draftId, Completed)
 
         whenReady(result) { res =>
           res.status mustBe OK
-          verify(mockConnector).updateTaskStatus(eqTo(draftId), eqTo(Completed))(any(), any())
+          verify(mockConnector).updateTaskStatus(eqTo(draftId), eqTo(Completed))(using any(), any())
         }
       }
     }
@@ -55,14 +55,14 @@ class TrustsStoreServiceSpec extends SpecBase {
     ".getTaskStatus" must {
       "call trusts store connector" in {
 
-        when(mockConnector.getTaskStatus(any())(any(), any()))
+        when(mockConnector.getTaskStatus(any())(using any(), any()))
           .thenReturn(Future.successful(Task(Completed)))
 
         val result = featureFlagService.getTaskStatus(draftId)
 
         whenReady(result) { res =>
           res mustBe Completed
-          verify(mockConnector).getTaskStatus(eqTo(draftId))(any(), any())
+          verify(mockConnector).getTaskStatus(eqTo(draftId))(using any(), any())
         }
       }
     }
