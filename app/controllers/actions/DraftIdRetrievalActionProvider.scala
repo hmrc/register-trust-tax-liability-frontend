@@ -44,22 +44,24 @@ trait DraftIdRetrievalActionProvider {
 class DraftIdDataRetrievalAction(
   draftId: String,
   registrationsRepository: RegistrationsRepository,
-  implicit protected val executionContext: ExecutionContext
+  override protected val executionContext: ExecutionContext
 ) extends ActionTransformer[IdentifierRequest, OptionalDataRequest] {
 
   override protected def transform[A](request: IdentifierRequest[A]): Future[OptionalDataRequest[A]] = {
     given hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
-    registrationsRepository.get(draftId).map { userAnswers =>
-      OptionalDataRequest(
-        request.request,
-        request.identifier,
-        userAnswers,
-        request.affinityGroup,
-        request.enrolments,
-        request.agentARN
-      )
-    }
+    registrationsRepository
+      .get(draftId)
+      .map { userAnswers =>
+        OptionalDataRequest(
+          request.request,
+          request.identifier,
+          userAnswers,
+          request.affinityGroup,
+          request.enrolments,
+          request.agentARN
+        )
+      }(using executionContext)
   }
 
 }

@@ -33,7 +33,7 @@ class TrustsStoreServiceSpec extends SpecBase {
 
   private val featureFlagService = new TrustsStoreService(mockConnector)
 
-  implicit private val hc: HeaderCarrier = HeaderCarrier()
+  private given hc: HeaderCarrier = HeaderCarrier()
 
   "TrustsStoreService" when {
 

@@ -27,8 +27,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class FakeDraftIdRetrievalActionProvider(dataToReturn: Option[UserAnswers])
     extends DraftIdRetrievalActionProvider with MockitoSugar {
 
-  implicit private val executionContext: ExecutionContext =
-    scala.concurrent.ExecutionContext.Implicits.global
+  private val executionContext: ExecutionContext = ExecutionContext.global
 
   private val mockedRepository: RegistrationsRepository = mock[RegistrationsRepository]
 

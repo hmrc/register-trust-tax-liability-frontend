@@ -30,7 +30,7 @@ import utils.WireMockHelper
 
 class TrustsStoreConnectorSpec extends SpecBase with Matchers with OptionValues with WireMockHelper {
 
-  implicit private val hc: HeaderCarrier = HeaderCarrier()
+  private val hc: HeaderCarrier = HeaderCarrier()
 
   override lazy val app: Application = new GuiceApplicationBuilder()
     .configure(
@@ -56,7 +56,7 @@ class TrustsStoreConnectorSpec extends SpecBase with Matchers with OptionValues 
             .willReturn(ok())
         )
 
-        whenReady(connector.updateTaskStatus(draftId, Completed)) {
+        whenReady(connector.updateTaskStatus(draftId, Completed)(using hc)) {
           _.status mustBe 200
         }
       }
@@ -68,7 +68,7 @@ class TrustsStoreConnectorSpec extends SpecBase with Matchers with OptionValues 
             .willReturn(serverError())
         )
 
-        connector.updateTaskStatus(draftId, Completed) map {
+        whenReady(connector.updateTaskStatus(draftId, Completed)(using hc)) {
           _.status mustBe 500
         }
       }
@@ -91,7 +91,7 @@ class TrustsStoreConnectorSpec extends SpecBase with Matchers with OptionValues 
             .willReturn(okJson(json.toString()))
         )
 
-        whenReady(connector.getTaskStatus(draftId)) {
+        whenReady(connector.getTaskStatus(draftId)(using hc)) {
           _ mustBe Task(Completed)
         }
       }
