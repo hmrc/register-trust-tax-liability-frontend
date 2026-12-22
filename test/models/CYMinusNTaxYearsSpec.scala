@@ -16,10 +16,10 @@
 
 package models
 
+import controllers.routes.*
 import org.scalatest.freespec.AnyFreeSpec
-import org.scalatest.matchers.must.Matchers._
+import org.scalatest.matchers.must.Matchers.*
 import play.api.mvc.PathBindable
-import controllers.routes._
 
 class CYMinusNTaxYearsSpec extends AnyFreeSpec {
 
@@ -73,7 +73,7 @@ class CYMinusNTaxYearsSpec extends AnyFreeSpec {
     "must return an error for invalid ids" in {
       binder.bind("taxYear", "0")   mustBe Left("Not a valid tax year")
       binder.bind("taxYear", "5")   mustBe Left("Not a valid tax year")
-      binder.bind("taxYear", "abc") mustBe a[Left[_, _]]
+      binder.bind("taxYear", "abc") mustBe a[Left[?, ?]]
     }
 
     "must unbind a case object to its lower‑case string representation" in {

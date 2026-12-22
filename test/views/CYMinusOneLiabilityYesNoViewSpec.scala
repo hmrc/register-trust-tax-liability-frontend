@@ -34,8 +34,8 @@ class CYMinusOneLiabilityYesNoViewSpec extends YesNoViewBehaviours {
 
     val view = viewFor[CYMinusOneYesNoView](Some(emptyUserAnswers))
 
-    def applyView(form: Form[_]): HtmlFormat.Appendable =
-      view.apply(form, draftId, taxYear)(fakeRequest, messages)
+    def applyView(form: Form[?]): HtmlFormat.Appendable =
+      view.apply(form, draftId, taxYear)(using fakeRequest, messages)
 
     behave like dynamicTitlePage(applyView(form), messageKeyPrefix, taxYear)
 

@@ -19,7 +19,7 @@ package navigation
 import base.SpecBase
 import models.{CYMinus1TaxYear, CYMinus2TaxYears, CYMinus3TaxYears, CYMinus4TaxYears}
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
-import pages._
+import pages.*
 
 class TaxLiabilityNavigatorSpec extends SpecBase with ScalaCheckPropertyChecks {
 

@@ -30,12 +30,12 @@ class ErrorHandlerSpec extends SpecBase {
   private val messageApi: MessagesApi            = app.injector.instanceOf[MessagesApi]
   private val errorTemplate: ErrorTemplate       = app.injector.instanceOf[ErrorTemplate]
   private val pageNotFoundView: PageNotFoundView = app.injector.instanceOf[PageNotFoundView]
-  private val errorHandler                       = new ErrorHandler(messageApi, errorTemplate, pageNotFoundView)
+  private val errorHandler                       = new ErrorHandler(messageApi, errorTemplate, pageNotFoundView, app.actorSystem.dispatcher)
 
   "ErrorHandler" must {
 
     "standardErrorTemplate" in {
-      implicit val fakeRequest: FakeRequest[AnyContentAsEmpty.type] = FakeRequest()
+      given fakeRequest: FakeRequest[AnyContentAsEmpty.type] = FakeRequest()
 
       val result = Await.result(
         errorHandler.standardErrorTemplate(
@@ -50,9 +50,9 @@ class ErrorHandlerSpec extends SpecBase {
     }
 
     "notFoundTemplate" in {
-      implicit val fakeRequest: FakeRequest[AnyContentAsEmpty.type] = FakeRequest()
+      given fakeRequest: FakeRequest[AnyContentAsEmpty.type] = FakeRequest()
 
-      val result = Await.result(errorHandler.notFoundTemplate(fakeRequest), Duration.Inf)
+      val result = Await.result(errorHandler.notFoundTemplate(using fakeRequest), Duration.Inf)
 
       result mustBe pageNotFoundView()
     }

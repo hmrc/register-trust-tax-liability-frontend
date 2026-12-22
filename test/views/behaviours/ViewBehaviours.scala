@@ -114,7 +114,7 @@ trait ViewBehaviours extends ViewSpecBase {
     "behave like a page with hint text" in {
 
       val doc = asDocument(createView(form))
-      assertContainsHint(doc, "value", Some(messages(expectedHintKey, messageArgs: _*)))
+      assertContainsHint(doc, "value", Some(messages(expectedHintKey, messageArgs*)))
     }
 
   def pageWithBackLink(view: HtmlFormat.Appendable): Unit =

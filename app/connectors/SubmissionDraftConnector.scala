@@ -19,7 +19,8 @@ package connectors
 import config.FrontendAppConfig
 import models.{FirstTaxYearAvailable, RegistrationSubmission, StartDate, SubmissionDraftResponse}
 import play.api.libs.json.Json
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import play.api.libs.ws.JsonBodyWritables.writeableOf_JsValue
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, StringContextOps}
 
@@ -30,7 +31,7 @@ class SubmissionDraftConnector @Inject() (http: HttpClientV2, config: FrontendAp
 
   private val submissionsBaseUrl = s"${config.trustsUrl}/trusts/register/submission-drafts"
 
-  def setDraftSectionSet(draftId: String, section: String, data: RegistrationSubmission.DataSet)(implicit
+  def setDraftSectionSet(draftId: String, section: String, data: RegistrationSubmission.DataSet)(using
     hc: HeaderCarrier,
     ec: ExecutionContext
   ): Future[HttpResponse] =
@@ -39,7 +40,7 @@ class SubmissionDraftConnector @Inject() (http: HttpClientV2, config: FrontendAp
       .withBody(Json.toJson(data))
       .execute[HttpResponse]
 
-  def getDraftSection(draftId: String, section: String)(implicit
+  def getDraftSection(draftId: String, section: String)(using
     hc: HeaderCarrier,
     ec: ExecutionContext
   ): Future[SubmissionDraftResponse] =
@@ -47,14 +48,14 @@ class SubmissionDraftConnector @Inject() (http: HttpClientV2, config: FrontendAp
       .get(url"$submissionsBaseUrl/$draftId/$section")
       .execute[SubmissionDraftResponse]
 
-  def getTrustStartDate(draftId: String)(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Option[StartDate]] =
+  def getTrustStartDate(draftId: String)(using hc: HeaderCarrier, ec: ExecutionContext): Future[Option[StartDate]] =
     http
       .get(url"$submissionsBaseUrl/$draftId/when-trust-setup")
       .execute[Option[StartDate]]
 
   def getFirstTaxYearAvailable(
     draftId: String
-  )(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[FirstTaxYearAvailable] =
+  )(using hc: HeaderCarrier, ec: ExecutionContext): Future[FirstTaxYearAvailable] =
     http
       .get(url"$submissionsBaseUrl/$draftId/first-tax-year-available")
       .execute[FirstTaxYearAvailable]

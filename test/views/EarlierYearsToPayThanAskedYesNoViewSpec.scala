@@ -32,7 +32,7 @@ class EarlierYearsToPayThanAskedYesNoViewSpec extends ViewBehaviours {
     val view = viewFor[EarlierYearsToPayThanAskedYesNoView](Some(emptyUserAnswers))
 
     def applyView(): HtmlFormat.Appendable =
-      view.apply(taxYear, draftId, submitRoute)(fakeRequest, messages)
+      view.apply(taxYear, draftId, submitRoute)(using fakeRequest, messages)
 
     behave like dynamicTitlePage(applyView(), messageKeyPrefix, taxYear)
 

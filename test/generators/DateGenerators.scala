@@ -29,10 +29,10 @@ trait DateGenerators {
   val TAX_YEAR_START_MONTH: Int = TaxYear(arbitraryStartYear).starts.getMonthValue
   val TAX_YEAR_START_DAY: Int   = TaxYear(arbitraryStartYear).starts.getDayOfMonth
 
-  implicit lazy val arbitraryDateInTaxYear: Arbitrary[LocalDate] =
+  given arbitraryDateInTaxYear: Arbitrary[LocalDate] =
     arbitraryDateInTaxYearNTaxYearsAgo(0)
 
-  implicit lazy val arbitraryDateInTaxYearOnOrBeforeOctober5th: Arbitrary[LocalDate] =
+  given arbitraryDateInTaxYearOnOrBeforeOctober5th: Arbitrary[LocalDate] =
     Arbitrary {
       for {
         month <- Gen.choose(TAX_YEAR_START_MONTH, 10)
@@ -50,7 +50,7 @@ trait DateGenerators {
       } yield LocalDate.of(arbitraryStartYear, month, day)
     }
 
-  implicit lazy val arbitraryDateInTaxYearAfterOctober5th: Arbitrary[LocalDate] =
+  given arbitraryDateInTaxYearAfterOctober5th: Arbitrary[LocalDate] =
     Arbitrary {
       for {
         month <- Gen.oneOf((1 to TAX_YEAR_START_MONTH) ++ (10 to 12))
@@ -76,7 +76,7 @@ trait DateGenerators {
       }
     }
 
-  implicit def arbitraryDateInTaxYearNTaxYearsAgo(n: Int): Arbitrary[LocalDate] =
+  def arbitraryDateInTaxYearNTaxYearsAgo(n: Int): Arbitrary[LocalDate] =
     Arbitrary {
       for {
         month <- Gen.choose(1, 12)

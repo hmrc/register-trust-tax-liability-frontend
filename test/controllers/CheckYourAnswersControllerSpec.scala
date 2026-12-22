@@ -18,13 +18,13 @@ package controllers
 
 import base.SpecBase
 import models.TaskStatus.Completed
-import org.mockito.ArgumentMatchers.{any, eq => eqTo}
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito
 import org.mockito.Mockito.{reset, when}
 import org.scalatest.BeforeAndAfterEach
 import play.api.inject.bind
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import services.TrustsStoreService
 import uk.gov.hmrc.http.HttpResponse
 import views.html.CheckYourAnswersView
@@ -38,7 +38,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with BeforeAndAfterEach {
   override def beforeEach(): Unit = {
     reset(mockTrustsStoreService)
 
-    when(mockTrustsStoreService.updateTaskStatus(any(), any())(any(), any()))
+    when(mockTrustsStoreService.updateTaskStatus(any(), any())(using any(), any()))
       .thenReturn(Future.successful(HttpResponse(OK, "")))
   }
 
@@ -57,7 +57,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with BeforeAndAfterEach {
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(Nil, draftId)(request, messages).toString
+        view(Nil, draftId)(using request, messages).toString
 
       application.stop()
     }
@@ -85,7 +85,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with BeforeAndAfterEach {
         .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
         .build()
 
-      when(registrationsRepository.set(any())(any(), any())).thenReturn(Future.successful(true))
+      when(registrationsRepository.set(any())(using any(), any())).thenReturn(Future.successful(true))
 
       val controller = application.injector.instanceOf[CheckYourAnswersController]
 
@@ -98,8 +98,8 @@ class CheckYourAnswersControllerSpec extends SpecBase with BeforeAndAfterEach {
       redirectLocation(result).value mustEqual "http://localhost:9781/trusts-registration/draftId/registration-progress"
 
       val inOrder = Mockito.inOrder(mockTrustsStoreService, registrationsRepository)
-      inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(Completed))(any(), any())
-      inOrder.verify(registrationsRepository).set(eqTo(userAnswers))(any(), any())
+      inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(Completed))(using any(), any())
+      inOrder.verify(registrationsRepository).set(eqTo(userAnswers))(using any(), any())
 
       application.stop()
     }

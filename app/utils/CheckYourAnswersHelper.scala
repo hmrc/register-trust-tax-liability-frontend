@@ -18,13 +18,13 @@ package utils
 
 import com.google.inject.Inject
 import models.{CYMinusNTaxYears, TaxYearRange, UserAnswers}
-import pages._
+import pages.*
 import play.api.i18n.Messages
 import viewmodels.{AnswerRow, AnswerSection}
 
 class CheckYourAnswersHelper @Inject() (answerRowConverter: AnswerRowConverter, taxYearRange: TaxYearRange) {
 
-  def apply(userAnswers: UserAnswers)(implicit messages: Messages): Seq[AnswerSection] = {
+  def apply(userAnswers: UserAnswers)(using messages: Messages): Seq[AnswerSection] = {
 
     val bound = answerRowConverter.bind(userAnswers)
 

@@ -39,7 +39,7 @@ class CheckYourAnswersController @Inject() (
   registrationsRepository: RegistrationsRepository,
   val appConfig: FrontendAppConfig,
   trustsStoreService: TrustsStoreService
-)(implicit val ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
   def onPageLoad(draftId: String): Action[AnyContent] = actions.authWithData(draftId) { implicit request =>

@@ -47,7 +47,7 @@ class TaxLiabilityServiceSpec
 
         "need to pay tax for CY-2, CY-3 and CY-4" must {
           "create returns with tax consequences for these years" in
-            forAll(arbitrary[LocalDate](arbitraryDateInTaxYear)) { date =>
+            forAll(arbitrary[LocalDate](using arbitraryDateInTaxYear)) { date =>
               when(mockTaxYearService.currentDate).thenReturn(date)
 
               val userAnswers = emptyUserAnswers
@@ -76,7 +76,7 @@ class TaxLiabilityServiceSpec
 
         "need to pay tax for CY-1 (on or before October 5th)" must {
           "create return without tax consequence for that year" in
-            forAll(arbitrary[LocalDate](arbitraryDateInTaxYearOnOrBeforeOctober5th)) { date =>
+            forAll(arbitrary[LocalDate](using arbitraryDateInTaxYearOnOrBeforeOctober5th)) { date =>
               when(mockTaxYearService.currentDate).thenReturn(date)
 
               val userAnswers = emptyUserAnswers
@@ -103,7 +103,7 @@ class TaxLiabilityServiceSpec
 
         "need to pay tax for CY-1 (after October 5th)" must {
           "create return with tax consequence for that year" in
-            forAll(arbitrary[LocalDate](arbitraryDateInTaxYearAfterOctober5th)) { date =>
+            forAll(arbitrary[LocalDate](using arbitraryDateInTaxYearAfterOctober5th)) { date =>
               when(mockTaxYearService.currentDate).thenReturn(date)
 
               val userAnswers = emptyUserAnswers
@@ -130,7 +130,7 @@ class TaxLiabilityServiceSpec
 
         "all tax paid" must {
           "create no returns" in
-            forAll(arbitrary[LocalDate](arbitraryDateInTaxYear)) { date =>
+            forAll(arbitrary[LocalDate](using arbitraryDateInTaxYear)) { date =>
               when(mockTaxYearService.currentDate).thenReturn(date)
 
               val userAnswers = emptyUserAnswers

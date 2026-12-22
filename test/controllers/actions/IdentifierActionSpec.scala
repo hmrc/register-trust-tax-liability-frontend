@@ -19,14 +19,12 @@ package controllers.actions
 import base.SpecBase
 import config.FrontendAppConfig
 import models.requests.IdentifierRequest
-import play.api.mvc._
-import play.api.mvc.Action
-import play.api.test.Helpers._
-import uk.gov.hmrc.auth.core.{AffinityGroup, AuthConnector, Enrolments}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
-import uk.gov.hmrc.auth.core.MissingBearerToken
+import play.api.mvc.*
+import play.api.test.Helpers.*
 import uk.gov.hmrc.auth.core.retrieve.Retrieval
+import uk.gov.hmrc.auth.core.{AffinityGroup, AuthConnector, Enrolments, MissingBearerToken}
 
 import scala.concurrent.Future
 
@@ -49,7 +47,7 @@ class IdentifierActionSpec extends SpecBase {
   "IdentifierAction" must {
 
     "allow requests that are already IdentifierRequest to proceed" in {
-      when(mockAuthConnector.authorise(any(), any[Retrieval[_]]())(any(), any()))
+      when(mockAuthConnector.authorise(any(), any[Retrieval[?]]())(using any(), any()))
         .thenReturn(Future.failed(MissingBearerToken()))
 
       val idRequest = IdentifierRequest(
@@ -67,7 +65,7 @@ class IdentifierActionSpec extends SpecBase {
     }
 
     "redirect normal requests to login" in {
-      when(mockAuthConnector.authorise(any(), any[Retrieval[_]]())(any(), any()))
+      when(mockAuthConnector.authorise(any(), any[Retrieval[?]]())(using any(), any()))
         .thenReturn(Future.failed(MissingBearerToken()))
 
       val controller = new Harness(identifierAction)
@@ -78,7 +76,7 @@ class IdentifierActionSpec extends SpecBase {
     }
 
     "composeAction should redirect unauthenticated requests to login" in {
-      when(mockAuthConnector.authorise(any(), any())(any(), any()))
+      when(mockAuthConnector.authorise(any(), any())(using any(), any()))
         .thenReturn(Future.failed(MissingBearerToken()))
 
       val action                              = identifierAction
@@ -90,6 +88,99 @@ class IdentifierActionSpec extends SpecBase {
 
       status(result)               mustBe SEE_OTHER
       redirectLocation(result).value must startWith(appConfig.loginUrl)
+    }
+
+    "pass through a request that is already an IdentifierRequest" in {
+      val idRequest = IdentifierRequest(
+        fakeRequest,
+        "id",
+        AffinityGroup.Organisation,
+        Enrolments(Set()),
+        None
+      )
+
+      var blockCalled = false
+
+      val result = identifierAction.invokeBlock(
+        idRequest,
+        request => {
+          blockCalled = true
+
+          request.identifier    mustBe "id"
+          request.affinityGroup mustBe AffinityGroup.Organisation
+          request.enrolments    mustBe Enrolments(Set())
+          request.agentARN      mustBe None
+
+          Future.successful(Results.Ok("Request accepted"))
+        }
+      )
+
+      status(result)          mustBe OK
+      contentAsString(result) mustBe "Request accepted"
+      blockCalled             mustBe true
+    }
+
+    "redirect a normal request to login without invoking the block" in {
+      var blockCalled = false
+
+      val result = identifierAction.invokeBlock(
+        fakeRequest,
+        _ => {
+          blockCalled = true
+          Future.successful(Results.Ok)
+        }
+      )
+
+      status(result)               mustBe SEE_OTHER
+      redirectLocation(result).value must startWith(appConfig.loginUrl)
+      blockCalled                  mustBe false
+    }
+
+    "return the result produced by the action block" in {
+      val idRequest = IdentifierRequest(
+        fakeRequest,
+        "id",
+        AffinityGroup.Agent,
+        Enrolments(Set()),
+        Some("ARN123456")
+      )
+
+      val result = identifierAction.invokeBlock(
+        idRequest,
+        request => {
+          request.agentARN mustBe Some("ARN123456")
+          Future.successful(Results.BadRequest("Invalid request"))
+        }
+      )
+
+      status(result)          mustBe BAD_REQUEST
+      contentAsString(result) mustBe "Invalid request"
+    }
+
+    "expose the configured body parser and execution context" in {
+      val parser     = injector.instanceOf[BodyParsers.Default]
+      val trustsAuth = new TrustsAuthorisedFunctions(mockAuthConnector, appConfig)
+
+      val action = new IdentifierAction(parser, trustsAuth, appConfig)
+
+      action.parser           mustBe parser
+      action.executionContext mustBe executionContext
+    }
+
+    "compose an action using the underlying parser and execution context" in {
+      val action: IdentifierAction = identifierAction
+
+      val actionBuilder: DefaultActionBuilder =
+        injector.instanceOf[DefaultActionBuilder]
+
+      val inner: Action[AnyContent] =
+        actionBuilder((_: Request[AnyContent]) => Results.Ok)
+
+      val composed: Action[AnyContent] =
+        action.composeAction(inner)
+
+      composed.parser           mustBe inner.parser
+      composed.executionContext mustBe inner.executionContext
     }
   }
 

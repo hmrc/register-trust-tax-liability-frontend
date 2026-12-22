@@ -36,7 +36,7 @@ trait SummaryListViewBehaviours extends ViewBehaviours {
       for ((answerSection, i) <- answerSections.zipWithIndex) {
 
         val h2 = h2s.get(i)
-        h2.text mustBe messages(answerSection.headingKey, answerSection.headingArgs: _*)
+        h2.text mustBe messages(answerSection.headingKey, answerSection.headingArgs*)
 
         val summaryList = summaryLists.get(i)
         val listRows    = summaryList.getElementsByClass("govuk-summary-list__row")
@@ -46,7 +46,7 @@ trait SummaryListViewBehaviours extends ViewBehaviours {
           val listRow = listRows.get(j)
 
           val key = listRow.getElementsByClass("govuk-summary-list__key").first()
-          key.text mustBe messages(answerRow.label, answerRow.labelArgs: _*)
+          key.text mustBe messages(answerRow.label, answerRow.labelArgs*)
 
           val value = listRow.getElementsByClass("govuk-summary-list__value").first()
           value.text mustBe answerRow.answer.toString()

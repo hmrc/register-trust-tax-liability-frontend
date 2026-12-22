@@ -28,7 +28,7 @@ import pages.CYMinusFourYesNoPage
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import repositories.RegistrationsRepository
 import uk.gov.hmrc.play.language.LanguageUtils
 import views.html.CYMinusFourYesNoView
@@ -68,7 +68,7 @@ class CYMinusFourLiabilityControllerSpec extends SpecBase with MockitoSugar {
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(formWithArgs, draftId, taxYear)(request, messages).toString
+        view(formWithArgs, draftId, taxYear)(using request, messages).toString
 
       application.stop()
     }
@@ -90,7 +90,7 @@ class CYMinusFourLiabilityControllerSpec extends SpecBase with MockitoSugar {
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(formWithArgs.fill(true), draftId, taxYear)(request, messages).toString
+        view(formWithArgs.fill(true), draftId, taxYear)(using request, messages).toString
 
       application.stop()
     }
@@ -99,7 +99,7 @@ class CYMinusFourLiabilityControllerSpec extends SpecBase with MockitoSugar {
 
       val mockPlaybackRepository = mock[RegistrationsRepository]
 
-      when(mockPlaybackRepository.set(any())(any(), any())) thenReturn Future.successful(true)
+      when(mockPlaybackRepository.set(any())(using any(), any())).thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(emptyUserAnswers))
@@ -138,7 +138,7 @@ class CYMinusFourLiabilityControllerSpec extends SpecBase with MockitoSugar {
       status(result) mustEqual BAD_REQUEST
 
       contentAsString(result) mustEqual
-        view(boundForm, draftId, taxYear)(request, messages).toString
+        view(boundForm, draftId, taxYear)(using request, messages).toString
 
       application.stop()
     }

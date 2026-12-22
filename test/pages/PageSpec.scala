@@ -26,7 +26,7 @@ class PageSpec extends SpecBase {
         override def toString: String = "TestPage"
       }
 
-      val pageString: String = TestPage
+      val pageString: String = TestPage.toString
       pageString mustBe "TestPage"
     }
   }

@@ -17,7 +17,7 @@
 package connectors
 
 import base.SpecBase
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import models.Task
 import models.TaskStatus.Completed
 import org.scalatest.OptionValues
@@ -30,14 +30,14 @@ import utils.WireMockHelper
 
 class TrustsStoreConnectorSpec extends SpecBase with Matchers with OptionValues with WireMockHelper {
 
-  implicit private val hc: HeaderCarrier = HeaderCarrier()
+  private val hc: HeaderCarrier = HeaderCarrier()
 
   override lazy val app: Application = new GuiceApplicationBuilder()
     .configure(
       Seq(
         "microservice.services.trusts-store.port" -> server.port(),
         "auditing.enabled"                        -> false
-      ): _*
+      )*
     )
     .build()
 
@@ -56,7 +56,7 @@ class TrustsStoreConnectorSpec extends SpecBase with Matchers with OptionValues 
             .willReturn(ok())
         )
 
-        whenReady(connector.updateTaskStatus(draftId, Completed)) {
+        whenReady(connector.updateTaskStatus(draftId, Completed)(using hc)) {
           _.status mustBe 200
         }
       }
@@ -68,7 +68,7 @@ class TrustsStoreConnectorSpec extends SpecBase with Matchers with OptionValues 
             .willReturn(serverError())
         )
 
-        connector.updateTaskStatus(draftId, Completed) map {
+        whenReady(connector.updateTaskStatus(draftId, Completed)(using hc)) {
           _.status mustBe 500
         }
       }
@@ -91,7 +91,7 @@ class TrustsStoreConnectorSpec extends SpecBase with Matchers with OptionValues 
             .willReturn(okJson(json.toString()))
         )
 
-        whenReady(connector.getTaskStatus(draftId)) {
+        whenReady(connector.getTaskStatus(draftId)(using hc)) {
           _ mustBe Task(Completed)
         }
       }

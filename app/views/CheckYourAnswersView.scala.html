@@ -14,7 +14,7 @@
  * limitations under the License.
  *@
 
-@import controllers.routes._
+@import controllers.routes.*
 @import utils.SectionFormatter.formatAnswerSection
 @import viewmodels.AnswerSection
 @import views.html.components.{Heading, SubmitButton}
@@ -27,19 +27,19 @@
     heading: Heading
 )
 
-@(answerSections: Seq[AnswerSection], draftId: String)(implicit request: RequestHeader, messages: Messages)
+@(answerSections: Seq[AnswerSection], draftId: String)(using request: RequestHeader, messages: Messages)
 
 @mainTemplate(
     title = messages("checkYourAnswers.title"),
     showBackLink = true
 ) {
 
-    @formHelper(action = CheckYourAnswersController.onSubmit(draftId), Symbol("autoComplete") -> "off") {
+    @formHelper(action = _root_.controllers.routes.CheckYourAnswersController.onSubmit(draftId), Symbol("autoComplete") -> "off") {
 
         @heading("checkYourAnswers.heading")
 
         @for(answerSection <- answerSections) {
-            <h2 class="govuk-heading-m">@messages(answerSection.headingKey, answerSection.headingArgs: _*)</h2>
+            <h2 class="govuk-heading-m">@messages(answerSection.headingKey, answerSection.headingArgs*)</h2>
             @govukSummaryList(SummaryList(rows = formatAnswerSection(answerSection)))
         }
 

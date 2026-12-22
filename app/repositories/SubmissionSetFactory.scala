@@ -16,7 +16,7 @@
 
 package repositories
 
-import models._
+import models.*
 import play.api.i18n.Messages
 import play.api.libs.json.{JsNull, Json}
 import services.TaxLiabilityService
@@ -37,7 +37,7 @@ class SubmissionSetFactory @Inject() (
       answerSections = Nil
     )
 
-  def createFrom(userAnswers: UserAnswers)(implicit messages: Messages): RegistrationSubmission.DataSet =
+  def createFrom(userAnswers: UserAnswers)(using messages: Messages): RegistrationSubmission.DataSet =
     RegistrationSubmission.DataSet(
       data = Json.toJson(userAnswers),
       registrationPieces = mappedData(userAnswers),
@@ -52,7 +52,7 @@ class SubmissionSetFactory @Inject() (
         List(RegistrationSubmission.MappedPiece("yearsReturns", payload))
     }
 
-  private def answerSections(userAnswers: UserAnswers)(implicit
+  private def answerSections(userAnswers: UserAnswers)(using
     messages: Messages
   ): List[RegistrationSubmission.AnswerSection] =
     checkYourAnswersHelper(userAnswers).map(convertForSubmission).toList

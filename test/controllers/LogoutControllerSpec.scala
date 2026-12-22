@@ -17,11 +17,11 @@
 package controllers
 
 import base.SpecBase
-import org.mockito.ArgumentMatchers.{eq => eqTo, _}
+import org.mockito.ArgumentMatchers.{eq as eqTo, *}
 import org.mockito.Mockito.{never, times, verify}
 import play.api.inject.bind
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import uk.gov.hmrc.play.audit.http.connector.AuditConnector
 
 import java.net.URLEncoder
@@ -53,7 +53,7 @@ class LogoutControllerSpec extends SpecBase {
       value must include("useServiceNavigation")
 
       verify(mockAuditConnector, times(1))
-        .sendExplicitAudit(eqTo("trusts"), any[Map[String, String]])(any(), any())
+        .sendExplicitAudit(eqTo("trusts"), any[Map[String, String]])(using any(), any())
 
       application.stop()
     }
@@ -77,7 +77,7 @@ class LogoutControllerSpec extends SpecBase {
       value must include("useServiceNavigation")
 
       verify(mockAuditConnector, never)
-        .sendExplicitAudit(eqTo("trusts"), any[Map[String, String]])(any(), any())
+        .sendExplicitAudit(eqTo("trusts"), any[Map[String, String]])(using any(), any())
 
       application.stop()
     }

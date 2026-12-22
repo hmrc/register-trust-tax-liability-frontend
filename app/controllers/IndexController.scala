@@ -19,7 +19,7 @@ package controllers
 import config.FrontendAppConfig
 import connectors.SubmissionDraftConnector
 import controllers.actions.Actions
-import controllers.routes._
+import controllers.routes.*
 import handlers.ErrorHandler
 import models.TaskStatus.{InProgress, TaskStatus}
 import models.UserAnswers
@@ -45,10 +45,10 @@ class IndexController @Inject() (
   errorHandler: ErrorHandler,
   config: FrontendAppConfig,
   trustsStoreService: TrustsStoreService
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport with Logging {
 
-  private def startNewSession(draftId: String, startDate: LocalDate)(implicit
+  private def startNewSession(draftId: String, startDate: LocalDate)(using
     request: OptionalDataRequest[AnyContent]
   ): Future[Result] = {
     val answers = UserAnswers
@@ -104,7 +104,7 @@ class IndexController @Inject() (
     }
   }
 
-  private def redirect(draftId: String)(implicit request: OptionalDataRequest[AnyContent]): Future[Result] =
+  private def redirect(draftId: String)(using request: OptionalDataRequest[AnyContent]): Future[Result] =
     submissionDraftConnector.getFirstTaxYearAvailable(draftId).flatMap { firstTaxYearAvailable =>
       firstTaxYearAvailable.yearsAgo match {
         case 4 if firstTaxYearAvailable.earlierYearsToDeclare =>

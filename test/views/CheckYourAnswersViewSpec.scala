@@ -50,7 +50,7 @@ class CheckYourAnswersViewSpec extends SummaryListViewBehaviours {
 
     val view = viewFor[CheckYourAnswersView](Some(emptyUserAnswers))
 
-    val applyView = view.apply(answerSections, draftId)(fakeRequest, messages)
+    val applyView = view.apply(answerSections, draftId)(using fakeRequest, messages)
 
     behave like normalPage(applyView, messageKeyPrefix)
 

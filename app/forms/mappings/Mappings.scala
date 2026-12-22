@@ -26,6 +26,6 @@ trait Mappings extends Formatters {
     invalidKey: String = "error.boolean",
     args: Seq[Any]
   ): FieldMapping[Boolean] =
-    of(booleanFormatterWithArguments(requiredKey, invalidKey, args))
+    of(using booleanFormatterWithArguments(requiredKey, invalidKey, args))
 
 }

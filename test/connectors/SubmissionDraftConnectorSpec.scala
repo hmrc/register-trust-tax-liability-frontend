@@ -17,7 +17,7 @@
 package connectors
 
 import base.SpecBase
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import models.{FirstTaxYearAvailable, RegistrationSubmission, SubmissionDraftResponse}
 import org.scalatest.OptionValues
 import org.scalatest.matchers.must.Matchers
@@ -35,10 +35,10 @@ import scala.concurrent.Await
 import scala.concurrent.duration.Duration
 
 class SubmissionDraftConnectorSpec extends SpecBase with Matchers with OptionValues with WireMockHelper {
-  implicit lazy val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   override lazy val app: Application = new GuiceApplicationBuilder()
-    .configure(Seq("microservice.services.trusts.port" -> server.port(), "auditing.enabled" -> false): _*)
+    .configure(Seq("microservice.services.trusts.port" -> server.port(), "auditing.enabled" -> false)*)
     .build()
 
   private lazy val connector = injector.instanceOf[SubmissionDraftConnector]
@@ -126,7 +126,7 @@ class SubmissionDraftConnectorSpec extends SpecBase with Matchers with OptionVal
             Seq(
               "microservice.services.trusts.port" -> server.port(),
               "auditing.enabled"                  -> false
-            ): _*
+            )*
           )
           .build()
 
@@ -156,7 +156,7 @@ class SubmissionDraftConnectorSpec extends SpecBase with Matchers with OptionVal
             Seq(
               "microservice.services.trusts.port" -> server.port(),
               "auditing.enabled"                  -> false
-            ): _*
+            )*
           )
           .build()
 
@@ -186,7 +186,7 @@ class SubmissionDraftConnectorSpec extends SpecBase with Matchers with OptionVal
             Seq(
               "microservice.services.trusts.port" -> server.port(),
               "auditing.enabled"                  -> false
-            ): _*
+            )*
           )
           .build()
 

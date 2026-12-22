@@ -26,7 +26,7 @@ import pages.CYMinusThreeEarlierYearsYesNoPage
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import repositories.RegistrationsRepository
 import uk.gov.hmrc.time.TaxYear
 import views.html.EarlierYearsToPayThanAskedYesNoView
@@ -59,7 +59,7 @@ class CYMinusThreeEarlierYearsLiabilityControllerSpec extends SpecBase with Mock
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(taxYear, draftId, submitRoute)(request, messages).toString
+        view(taxYear, draftId, submitRoute)(using request, messages).toString
 
       application.stop()
     }
@@ -79,7 +79,7 @@ class CYMinusThreeEarlierYearsLiabilityControllerSpec extends SpecBase with Mock
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(taxYear, draftId, submitRoute)(request, messages).toString
+        view(taxYear, draftId, submitRoute)(using request, messages).toString
 
       application.stop()
     }
@@ -88,7 +88,7 @@ class CYMinusThreeEarlierYearsLiabilityControllerSpec extends SpecBase with Mock
 
       val mockPlaybackRepository = mock[RegistrationsRepository]
 
-      when(mockPlaybackRepository.set(any())(any(), any())) thenReturn Future.successful(true)
+      when(mockPlaybackRepository.set(any())(using any(), any())).thenReturn(Future.successful(true))
 
       val application =
         applicationBuilder(userAnswers = Some(emptyUserAnswers))

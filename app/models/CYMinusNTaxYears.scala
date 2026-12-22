@@ -16,8 +16,8 @@
 
 package models
 
-import controllers.routes._
-import pages._
+import controllers.routes.*
+import pages.*
 import play.api.mvc.{JavascriptLiteral, PathBindable}
 
 sealed trait CYMinusNTaxYears {
@@ -60,9 +60,9 @@ object CYMinusNTaxYears {
 
   val taxYears: Seq[CYMinusNTaxYears] = Seq(CYMinus4TaxYears, CYMinus3TaxYears, CYMinus2TaxYears, CYMinus1TaxYear)
 
-  implicit val jsLiteral: JavascriptLiteral[CYMinusNTaxYears] = (value: CYMinusNTaxYears) => value.toString
+  given jsLiteral: JavascriptLiteral[CYMinusNTaxYears] = (value: CYMinusNTaxYears) => value.toString
 
-  implicit def pathBindable(implicit intBinder: PathBindable[Int]): PathBindable[CYMinusNTaxYears] =
+  given pathBindable(using intBinder: PathBindable[Int]): PathBindable[CYMinusNTaxYears] =
     new PathBindable[CYMinusNTaxYears] {
       override def bind(key: String, value: String): Either[String, CYMinusNTaxYears] = {
 

@@ -20,14 +20,14 @@ import base.SpecBase
 import connectors.SubmissionDraftConnector
 import models.TaskStatus.{Completed, InProgress}
 import models.{FirstTaxYearAvailable, StartDate}
-import org.mockito.ArgumentMatchers.{any, eq => eqTo}
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito
 import org.mockito.Mockito.{never, reset, verify, when}
 import org.scalatest.BeforeAndAfterEach
 import pages.TrustStartDatePage
 import play.api.inject.bind
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import services.TrustsStoreService
 import uk.gov.hmrc.http.HttpResponse
 
@@ -42,14 +42,14 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
   override def beforeEach(): Unit = {
     reset(mockSubmissionDraftConnector, mockTrustsStoreService, registrationsRepository)
 
-    when(mockTrustsStoreService.getTaskStatus(any())(any(), any()))
+    when(mockTrustsStoreService.getTaskStatus(any())(using any(), any()))
       .thenReturn(Future.successful(InProgress))
 
-    when(mockTrustsStoreService.updateTaskStatus(any(), any())(any(), any()))
+    when(mockTrustsStoreService.updateTaskStatus(any(), any())(using any(), any()))
       .thenReturn(Future.successful(HttpResponse(OK, "")))
 
-    when(registrationsRepository.set(any())(any(), any())).thenReturn(Future.successful(true))
-    when(registrationsRepository.resetCache(any())(any(), any())).thenReturn(Future.successful(true))
+    when(registrationsRepository.set(any())(using any(), any())).thenReturn(Future.successful(true))
+    when(registrationsRepository.resetCache(any())(using any(), any())).thenReturn(Future.successful(true))
   }
 
   "Index Controller" must {
@@ -67,10 +67,10 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
           .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
           .build()
 
-        when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
           .thenReturn(Future.successful(Some(StartDate(startDate))))
 
-        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(using any(), any()))
           .thenReturn(Future.successful(FirstTaxYearAvailable(4, earlierYearsToDeclare = true)))
 
         val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
@@ -80,18 +80,18 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         status(result) mustEqual SEE_OTHER
         redirectLocation(result) mustBe Some(routes.CYMinusFourEarlierYearsLiabilityController.onPageLoad(draftId).url)
 
-        verify(registrationsRepository, never()).resetCache(any())(any(), any())
+        verify(registrationsRepository, never()).resetCache(any())(using any(), any())
 
         val inOrder = Mockito.inOrder(mockTrustsStoreService)
-        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(any(), any())
-        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(using any(), any())
+        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
         application.stop()
       }
 
       "redirect to user answers if trust start date is not changed and answers previously completed" in {
 
-        when(mockTrustsStoreService.getTaskStatus(any())(any(), any())).thenReturn(Future.successful(Completed))
+        when(mockTrustsStoreService.getTaskStatus(any())(using any(), any())).thenReturn(Future.successful(Completed))
 
         val existingUserAnswers = emptyUserAnswers.set(TrustStartDatePage, startDate).success.value
 
@@ -100,7 +100,7 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
           .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
           .build()
 
-        when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
           .thenReturn(Future.successful(Some(StartDate(startDate))))
 
         val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
@@ -110,11 +110,11 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         status(result) mustEqual SEE_OTHER
         redirectLocation(result) mustBe Some(routes.CheckYourAnswersController.onPageLoad(draftId).url)
 
-        verify(registrationsRepository, never).resetCache(any())(any(), any())
+        verify(registrationsRepository, never).resetCache(any())(using any(), any())
 
         val inOrder = Mockito.inOrder(mockTrustsStoreService)
-        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(any(), any())
-        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(using any(), any())
+        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
         application.stop()
       }
@@ -128,10 +128,10 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
           .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
           .build()
 
-        when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
           .thenReturn(Future.successful(Some(StartDate(startDate.plusDays(1)))))
 
-        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(using any(), any()))
           .thenReturn(Future.successful(FirstTaxYearAvailable(2, earlierYearsToDeclare = false)))
 
         val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
@@ -141,11 +141,11 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         status(result) mustEqual SEE_OTHER
         redirectLocation(result) mustBe Some(routes.CYMinusTwoLiabilityController.onPageLoad(draftId).url)
 
-        verify(registrationsRepository).resetCache(any())(any(), any())
+        verify(registrationsRepository).resetCache(any())(using any(), any())
 
         val inOrder = Mockito.inOrder(mockTrustsStoreService)
-        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(any(), any())
-        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(using any(), any())
+        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
         application.stop()
       }
@@ -157,7 +157,8 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         .overrides(bind[SubmissionDraftConnector].toInstance(mockSubmissionDraftConnector))
         .build()
 
-      when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any())).thenReturn(Future.successful(None))
+      when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
+        .thenReturn(Future.successful(None))
 
       val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
 
@@ -166,7 +167,7 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
       status(result) mustEqual SEE_OTHER
       redirectLocation(result).value mustBe "http://localhost:9781/trusts-registration/draftId/registration-progress"
 
-      verify(mockTrustsStoreService, never).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+      verify(mockTrustsStoreService, never).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
       application.stop()
     }
@@ -179,10 +180,10 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
           .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
           .build()
 
-        when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
           .thenReturn(Future.successful(Some(StartDate(startDate))))
 
-        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(using any(), any()))
           .thenReturn(Future.successful(FirstTaxYearAvailable(4, earlierYearsToDeclare = true)))
 
         val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
@@ -193,8 +194,8 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         redirectLocation(result) mustBe Some(routes.CYMinusFourEarlierYearsLiabilityController.onPageLoad(draftId).url)
 
         val inOrder = Mockito.inOrder(mockTrustsStoreService)
-        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(any(), any())
-        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(using any(), any())
+        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
         application.stop()
       }
@@ -208,10 +209,10 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
           .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
           .build()
 
-        when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
           .thenReturn(Future.successful(Some(StartDate(startDate))))
 
-        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(using any(), any()))
           .thenReturn(Future.successful(FirstTaxYearAvailable(4, earlierYearsToDeclare = false)))
 
         val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
@@ -222,8 +223,8 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         redirectLocation(result) mustBe Some(routes.CYMinusFourLiabilityController.onPageLoad(draftId).url)
 
         val inOrder = Mockito.inOrder(mockTrustsStoreService)
-        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(any(), any())
-        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(using any(), any())
+        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
         application.stop()
       }
@@ -237,10 +238,10 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
           .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
           .build()
 
-        when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
           .thenReturn(Future.successful(Some(StartDate(startDate))))
 
-        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(using any(), any()))
           .thenReturn(Future.successful(FirstTaxYearAvailable(3, earlierYearsToDeclare = true)))
 
         val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
@@ -251,8 +252,8 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         redirectLocation(result) mustBe Some(routes.CYMinusThreeEarlierYearsLiabilityController.onPageLoad(draftId).url)
 
         val inOrder = Mockito.inOrder(mockTrustsStoreService)
-        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(any(), any())
-        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(using any(), any())
+        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
         application.stop()
       }
@@ -266,10 +267,10 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
           .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
           .build()
 
-        when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
           .thenReturn(Future.successful(Some(StartDate(startDate))))
 
-        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(using any(), any()))
           .thenReturn(Future.successful(FirstTaxYearAvailable(3, earlierYearsToDeclare = false)))
 
         val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
@@ -280,8 +281,8 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         redirectLocation(result) mustBe Some(routes.CYMinusThreeLiabilityController.onPageLoad(draftId).url)
 
         val inOrder = Mockito.inOrder(mockTrustsStoreService)
-        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(any(), any())
-        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(using any(), any())
+        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
         application.stop()
       }
@@ -295,10 +296,10 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
           .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
           .build()
 
-        when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
           .thenReturn(Future.successful(Some(StartDate(startDate))))
 
-        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(using any(), any()))
           .thenReturn(Future.successful(FirstTaxYearAvailable(2, earlierYearsToDeclare = false)))
 
         val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
@@ -309,8 +310,8 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         redirectLocation(result) mustBe Some(routes.CYMinusTwoLiabilityController.onPageLoad(draftId).url)
 
         val inOrder = Mockito.inOrder(mockTrustsStoreService)
-        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(any(), any())
-        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(using any(), any())
+        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
         application.stop()
       }
@@ -324,10 +325,10 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
           .overrides(bind[TrustsStoreService].toInstance(mockTrustsStoreService))
           .build()
 
-        when(mockSubmissionDraftConnector.getTrustStartDate(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getTrustStartDate(any())(using any(), any()))
           .thenReturn(Future.successful(Some(StartDate(startDate))))
 
-        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(any(), any()))
+        when(mockSubmissionDraftConnector.getFirstTaxYearAvailable(any())(using any(), any()))
           .thenReturn(Future.successful(FirstTaxYearAvailable(1, earlierYearsToDeclare = false)))
 
         val request = FakeRequest(GET, routes.IndexController.onPageLoad(draftId).url)
@@ -338,8 +339,8 @@ class IndexControllerSpec extends SpecBase with BeforeAndAfterEach {
         redirectLocation(result) mustBe Some(routes.CYMinusOneLiabilityController.onPageLoad(draftId).url)
 
         val inOrder = Mockito.inOrder(mockTrustsStoreService)
-        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(any(), any())
-        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(any(), any())
+        inOrder.verify(mockTrustsStoreService).getTaskStatus(eqTo(draftId))(using any(), any())
+        inOrder.verify(mockTrustsStoreService).updateTaskStatus(eqTo(draftId), eqTo(InProgress))(using any(), any())
 
         application.stop()
       }
